@@ -143,8 +143,8 @@ export function MobilePanel({
       />
 
       <aside
-        className={`absolute right-0 top-0 flex h-[100svh] w-[min(100vw,22rem)] max-w-[100vw] flex-col border-l border-border bg-background shadow-2xl transition-transform duration-300 ease-out ${
-          open ? 'translate-x-0' : 'translate-x-full'
+        className={`absolute left-0 top-0 flex h-[100svh] w-[min(100vw,22rem)] max-w-[100vw] flex-col border-r border-border bg-background shadow-2xl transition-transform duration-300 ease-out ${
+          open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-4">

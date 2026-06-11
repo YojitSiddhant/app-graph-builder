@@ -186,7 +186,7 @@ function SelectedNodePopup({
         'fixed z-50 border border-slate-200 bg-white/95 p-3 text-slate-900 shadow-[0_28px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/60 backdrop-blur-xl',
         isDragging && 'select-none',
         isCompactViewport
-          ? 'inset-x-3 bottom-3 top-auto max-h-[calc(100svh-5.5rem)] w-auto overflow-hidden rounded-[1.75rem]'
+          ? 'left-3 right-3 top-auto bottom-3 h-[min(60svh,28rem)] w-auto overflow-hidden rounded-[1.75rem]'
           : 'w-[min(360px,calc(100vw-32px))] rounded-[1.5rem]',
       )}
       style={{
@@ -197,7 +197,7 @@ function SelectedNodePopup({
         color: '#0f172a',
       }}
     >
-      <div className="flex max-h-[inherit] flex-col overflow-hidden">
+      <div className="flex h-full min-h-0 flex-col overflow-hidden">
         <div
           className={cn(
             'mb-3 flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left',

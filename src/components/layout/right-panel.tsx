@@ -5,10 +5,12 @@ import {
   useRef,
   useState,
 } from 'react'
+import { X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useApps } from '@/features/apps/hooks/use-apps'
 import { ServiceNodeInspector } from '@/components/inspector/service-node-inspector'
+import { useAppStore } from '@/store/app-store'
 import { cn } from '@/lib/utils'
 import type { AppSummary } from '@/types/apps'
 import type { GraphNode } from '@/types/graph'
@@ -87,10 +89,27 @@ function SelectedNodePopup({
   const hasInitializedPositionRef = useRef(false)
   const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
+  const [isCompactViewport, setIsCompactViewport] = useState(false)
+  const setSelectedNode = useAppStore((state) => state.setSelectedNode)
+
+  useEffect(() => {
+    function handleResize() {
+      setIsCompactViewport(window.innerWidth < 1024)
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     if (!selectedNode) {
       hasInitializedPositionRef.current = false
+      return
+    }
+
+    if (isCompactViewport) {
       return
     }
 
@@ -104,7 +123,7 @@ function SelectedNodePopup({
       y: 112,
     })
     hasInitializedPositionRef.current = true
-  }, [selectedNode])
+  }, [isCompactViewport, selectedNode])
 
   useEffect(() => {
     function handlePointerMove(event: PointerEvent) {
@@ -143,6 +162,10 @@ function SelectedNodePopup({
   }, [isDragging])
 
   function handlePointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (isCompactViewport) {
+      return
+    }
+
     const rect = popupRef.current?.getBoundingClientRect()
     if (!rect) {
       return
@@ -160,40 +183,76 @@ function SelectedNodePopup({
     <div
       ref={popupRef}
       className={cn(
-        'fixed z-50 w-[min(360px,calc(100vw-32px))] rounded-[1.5rem] border border-slate-200 bg-white/95 p-3 text-slate-900 shadow-[0_28px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/60 backdrop-blur-xl',
+        'fixed z-50 border border-slate-200 bg-white/95 p-3 text-slate-900 shadow-[0_28px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/60 backdrop-blur-xl',
         isDragging && 'select-none',
+        isCompactViewport
+          ? 'inset-x-3 bottom-3 top-auto max-h-[calc(100svh-5.5rem)] w-auto overflow-hidden rounded-[1.75rem]'
+          : 'w-[min(360px,calc(100vw-32px))] rounded-[1.5rem]',
       )}
       style={{
-        left: popupPosition.x,
-        top: popupPosition.y,
+        left: isCompactViewport ? 12 : popupPosition.x,
+        top: isCompactViewport ? 'auto' : popupPosition.y,
+        bottom: isCompactViewport ? 12 : 'auto',
         backgroundColor: 'rgba(255, 255, 255, 0.96)',
         color: '#0f172a',
       }}
     >
-      <button
-        type="button"
-        onPointerDown={handlePointerDown}
-        className="mb-3 flex w-full cursor-grab items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left active:cursor-grabbing"
-        aria-label="Drag selected node popup"
-      >
-        <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.24em] text-slate-500">
-            Service Node Popup
-          </p>
-          <p className="text-sm text-slate-600">
-            Drag to move out of the way
-          </p>
-        </div>
-        <span className="mt-0.5 rounded-full border border-slate-200 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-          Drag
-        </span>
-      </button>
+      <div className="flex max-h-[inherit] flex-col overflow-hidden">
+        <div
+          className={cn(
+            'mb-3 flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left',
+            !isCompactViewport && 'cursor-grab active:cursor-grabbing',
+          )}
+        >
+          <button
+            type="button"
+            onPointerDown={handlePointerDown}
+            className="min-w-0 flex-1 text-left"
+            aria-label={
+              isCompactViewport
+                ? 'Selected node details'
+                : 'Drag selected node popup'
+            }
+          >
+            <div className="space-y-1">
+              <p className="text-xs font-medium uppercase tracking-[0.24em] text-slate-500">
+                Service Node Popup
+              </p>
+              <p className="text-sm text-slate-600">
+                {isCompactViewport
+                  ? 'Scroll to edit details'
+                  : 'Drag to move out of the way'}
+              </p>
+            </div>
+          </button>
 
-      <ServiceNodeInspector
-        selectedNode={selectedNode}
-        onUpdateNode={onUpdateSelectedNode}
-        className="border-0 bg-transparent p-0 shadow-none"
-      />
+          <div className="flex items-center gap-2">
+            {!isCompactViewport ? (
+              <span className="rounded-full border border-slate-200 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                Drag
+              </span>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              onClick={() => setSelectedNode(null)}
+              aria-label="Close selected node popup"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1 [-webkit-overflow-scrolling:touch]">
+          <ServiceNodeInspector
+            selectedNode={selectedNode}
+            onUpdateNode={onUpdateSelectedNode}
+            className="border-0 bg-transparent p-0 shadow-none"
+          />
+        </div>
+      </div>
     </div>
   )
 }

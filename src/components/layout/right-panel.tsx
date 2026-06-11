@@ -186,12 +186,12 @@ function SelectedNodePopup({
         'fixed z-50 border border-slate-200 bg-white/95 p-3 text-slate-900 shadow-[0_28px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/60 backdrop-blur-xl',
         isDragging && 'select-none',
         isCompactViewport
-          ? 'left-3 right-3 top-auto bottom-3 h-[min(60svh,28rem)] w-auto overflow-hidden rounded-[1.75rem]'
+          ? 'left-3 right-3 bottom-3 top-[calc(4rem+12px)] w-auto overflow-hidden rounded-[1.75rem]'
           : 'w-[min(360px,calc(100vw-32px))] rounded-[1.5rem]',
       )}
       style={{
         left: isCompactViewport ? 12 : popupPosition.x,
-        top: isCompactViewport ? 'auto' : popupPosition.y,
+        top: isCompactViewport ? 'calc(4rem + 12px)' : popupPosition.y,
         bottom: isCompactViewport ? 12 : 'auto',
         backgroundColor: 'rgba(255, 255, 255, 0.96)',
         color: '#0f172a',
